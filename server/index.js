@@ -46,6 +46,35 @@ app.post("/api/applications", (req, res) => {
   res.status(201).json(newApplication);
 });
 
+app.put("/api/applications/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const application = applications.find((a) => a.id === id );
+
+  if (!application) {
+    return res.status(404).json({ error: "ไม่พบใบสมัคร"});
+  }
+
+  const { company_id, position, status, followup_date } = req.body;
+  application.company_id = company_id;
+  application.position = position;
+  application.status = status;
+  application.followup_date = followup_date;
+
+  res.json(application);
+});
+
+app.delete("/api/applications/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const application = applications.find((a) => a.id === id);
+
+  if (!application) {
+    return res.status(404).json({ error: "ไม่พบใบสมัคร"});
+  }
+
+  applications = applications.filter((a) => a.id !== id);
+  res.status(204).send();
+});
+
 app.listen(PORT, () => {
   console.log(`Server รันที่ http://localhost:${PORT}`);
 });
