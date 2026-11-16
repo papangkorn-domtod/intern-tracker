@@ -1,0 +1,33 @@
+### ดูทั้งหมด
+GET http://localhost:3000/api/applications
+
+### ดูใบเดียว
+GET http://localhost:3000/api/applications/1
+
+### เพิ่มใบสมัคร
+POST http://localhost:3000/api/applications
+Content-Type: application/json
+
+{
+  "company_id": 3,
+  "position": 123,
+  "status": "applied",
+  "followup_date": "2027-03-10"
+}
+
+### ส่งข้อมูลว่าง
+POST http://localhost:3000/api/applications
+Content-Type: application/json
+
+{}
+
+### แก้ไขใบสมัคร
+PUT http://localhost:3000/api/applications/1
+Content-Type: application/json
+
+{
+  "company_id": 1,
+  "position": "Frontend Intern",
+  "status": "interview",
+  "followup_date": "2027-03-08"
+}

@@ -1,4 +1,6 @@
 import express from "express";
+import { z } from "zod";
+
 
 const app = express();
 app.use(express.json());
@@ -14,6 +16,13 @@ let applications = [
 ];
 
 let nextId = 3;
+
+const applicationSchema = z.object({
+  company_id: z.int().positive(),
+  position: z.string().min(1),
+  status: z.enum(["applied", "interview", "offer", "rejected"]),
+  followup_date: z.iso.date(),
+});
 
 app.get("/api/applications", (req, res) => {
   res.json(applications);
@@ -31,7 +40,13 @@ app.get("/api/applications/:id", (req, res) => {
 });
 
 app.post("/api/applications", (req, res) => {
-  const { company_id, position, status, followup_date } = req.body;
+  const result = applicationSchema.safeParse(req.body);
+
+  if(!result.success) {
+    return res.status(400).json({ error: "ข้อมูลไม่ถูกต้อง", details: result.error.issues });
+  }
+
+  const { company_id, position, status, followup_date } = result.data;
 
   const newApplication = {
     id: nextId,
@@ -47,19 +62,33 @@ app.post("/api/applications", (req, res) => {
 });
 
 app.put("/api/applications/:id", (req, res) => {
+   // 1. อ่าน id จาก URL แล้วเปลี่ยนเป็นตัวเลข
   const id = Number(req.params.id);
-  const application = applications.find((a) => a.id === id );
 
+    // 2. หาใบสมัครที่ id ตรงกัน
+  const application = applications.find((a) => a.id === id);
+
+  // 3. ด่าน 404: ไม่มีใบนี้ ก็ตอบกลับแล้วจบ
   if (!application) {
     return res.status(404).json({ error: "ไม่พบใบสมัคร"});
   }
 
+  // 4. ตรวจข้อมูลที่ส่งมาด้วยแบบฟอร์ม
+  const result = applicationSchema.safeParse(req.body);
+
+  // 5. ด่าน 400: ข้อมูลผิด ก็บอกว่าผิดตรงไหนแล้วจบ
+  if (!result.success) {
+    return res.status(400).json({ error: "ข้อมูลไม่ถูกต้อง", details: result.error.issues });
+  }
+
+  // 6. เอาข้อมูลที่ผ่านการตรวจแล้วไปแก้ในใบสมัคร
   const { company_id, position, status, followup_date } = req.body;
   application.company_id = company_id;
   application.position = position;
   application.status = status;
   application.followup_date = followup_date;
 
+  // 7. ส่งใบสมัครที่แก้แล้วกลับไป
   res.json(application);
 });
 
