@@ -104,6 +104,16 @@ app.delete("/api/applications/:id", (req, res) => {
   res.status(204).send();
 });
 
+// จับทุกคำขอที่ไม่ตรงกับ route ไหนเลย → ตอบ 404 เป็น JSON
+app.use((req, res) => {
+  res.status(404).json({ error: `ไม่พบ ${req.method} ${req.url}` });
+});
+
+// จับ error ที่ไม่ได้คาดไว้ (bug) → ตอบ 500 แบบสั้นๆ ไม่เปิดเผยรายละเอียด
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ error: "เกิดข้อผิดพลาดใน server"});
+});
 app.listen(PORT, () => {
   console.log(`Server รันที่ http://localhost:${PORT}`);
 });
