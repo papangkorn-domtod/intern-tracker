@@ -9,8 +9,8 @@ POST http://localhost:3000/api/applications
 Content-Type: application/json
 
 {
-  "company_id": 3,
-  "position": 123,
+  "company_id": 2,
+  "position": "Backend Intern",
   "status": "applied",
   "followup_date": "2027-03-10"
 }
@@ -22,7 +22,7 @@ Content-Type: application/json
 {}
 
 ### แก้ไขใบสมัคร
-PUT http://localhost:3000/api/applications/1
+PUT http://localhost:3000/api/applications/4
 Content-Type: application/json
 
 {
@@ -31,3 +31,6 @@ Content-Type: application/json
   "status": "interview",
   "followup_date": "2027-03-08"
 }
+
+### ลบใบสมัคร
+DELETE http://localhost:3000/api/applications/11

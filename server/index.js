@@ -38,75 +38,73 @@ app.get("/api/applications/:id", async (req, res) => {
     [id]
   );
 
-  if(result.rows.length === 0) {
+  if (result.rows.length === 0) {
     return res.status(404).json({ error: "ไม่พบใบสมัคร" });
   }
 
   res.json(result.rows[0]);
 });
 
-app.post("/api/applications", (req, res) => {
+app.post("/api/applications", async (req, res) => {
+  // ด่าน 400: ตรวจข้อมูลด้วย Zod (เหมือนเดิม)
   const result = applicationSchema.safeParse(req.body);
-
-  if(!result.success) {
-    return res.status(400).json({ error: "ข้อมูลไม่ถูกต้อง", details: result.error.issues });
-  }
-
-  const { company_id, position, status, followup_date } = result.data;
-
-  const newApplication = {
-    id: nextId,
-    company_id,
-    position,
-    status,
-    followup_date,
-  };
-  nextId = nextId + 1;
-
-  applications.push(newApplication);
-  res.status(201).json(newApplication);
-});
-
-app.put("/api/applications/:id", (req, res) => {
-   // 1. อ่าน id จาก URL แล้วเปลี่ยนเป็นตัวเลข
-  const id = Number(req.params.id);
-
-    // 2. หาใบสมัครที่ id ตรงกัน
-  const application = applications.find((a) => a.id === id);
-
-  // 3. ด่าน 404: ไม่มีใบนี้ ก็ตอบกลับแล้วจบ
-  if (!application) {
-    return res.status(404).json({ error: "ไม่พบใบสมัคร"});
-  }
-
-  // 4. ตรวจข้อมูลที่ส่งมาด้วยแบบฟอร์ม
-  const result = applicationSchema.safeParse(req.body);
-
-  // 5. ด่าน 400: ข้อมูลผิด ก็บอกว่าผิดตรงไหนแล้วจบ
   if (!result.success) {
     return res.status(400).json({ error: "ข้อมูลไม่ถูกต้อง", details: result.error.issues });
   }
 
-  // 6. เอาข้อมูลที่ผ่านการตรวจแล้วไปแก้ในใบสมัคร
-  const { company_id, position, status, followup_date } = req.body;
-  application.company_id = company_id;
-  application.position = position;
-  application.status = status;
-  application.followup_date = followup_date;
+  const { company_id, position, status, followup_date } = result.data;
+  const userId = 1;                        // ชั่วคราว จนกว่าจะมีระบบ login (วันที่ 12)
 
-  // 7. ส่งใบสมัครที่แก้แล้วกลับไป
-  res.json(application);
+  const inserted = await pool.query(
+    `INSERT INTO applications (user_id, company_id, position, status, followup_date)
+     VALUES ($1, $2, $3, $4, $5)
+     RETURNING *`,
+    [userId, company_id, position, status, followup_date]
+  );
+
+  res.status(201).json(inserted.rows[0]);
 });
 
-app.delete("/api/applications/:id", (req, res) => {
+app.put("/api/applications/:id", async (req, res) => {
   const id = Number(req.params.id);
-  const application = applications.find((a) => a.id === id);
 
-  if (!application) {
-    return res.status(404).json({ error: "ไม่พบใบสมัคร"});
+  // ด่าน 404: มีใบนี้ในฐานข้อมูลไหม
+  const found = await pool.query("SELECT id FROM applications WHERE id = $1", [id]);
+  if (found.rows.length === 0) {
+    return res.status(404).json({ error: "ไม่พบใบสมัคร" });
   }
 
-  applications = applications.filter((a) => a.id !== id);
+  // ด่าน 400: ตรวจข้อมูล
+  const result = applicationSchema.safeParse(req.body);
+  if (!result.success) {
+    return res.status(400).json({ error: "ข้อมูลไม่ถูกต้อง", details: result.error.issues });
+  }
+
+  // แก้ไขในฐานข้อมูล
+  const { company_id, position, status, followup_date } = result.data;
+  const updated = await pool.query(
+    `UPDATE applications
+     SET company_id = $1, position = $2, status = $3, followup_date = $4
+     WHERE id = $5
+     RETURNING *`,
+    [company_id, position, status, followup_date, id]
+  );
+
+  res.json(updated.rows[0]);
+});
+
+app.delete("/api/applications/:id", async (req, res) => {
+  const id = Number(req.params.id);
+
+  const deleted = await pool.query(
+    "DELETE FROM applications WHERE id = $1 RETURNING id",
+    [id]
+  );
+
+  if (deleted.rows.length === 0) {
+    return res.status(404).json({ error: "ไม่พบใบสมัคร" });
+  }
+
   res.status(204).send();
 });
 
@@ -115,11 +113,12 @@ app.use((req, res) => {
   res.status(404).json({ error: `ไม่พบ ${req.method} ${req.url}` });
 });
 
-// จับ error ที่ไม่ได้คาดไว้ (bug) → ตอบ 500 แบบสั้นๆ ไม่เปิดเผยรายละเอียด
+// จับ error ที่ไม่ได้คาดไว้ → ตอบ 500 แบบสั้นๆ
 app.use((err, req, res, next) => {
   console.error(err);
-  res.status(500).json({ error: "เกิดข้อผิดพลาดใน server"});
+  res.status(500).json({ error: "เกิดข้อผิดพลาดใน server" });
 });
+
 app.listen(PORT, () => {
   console.log(`Server รันที่ http://localhost:${PORT}`);
 });
