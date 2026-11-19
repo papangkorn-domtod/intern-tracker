@@ -1,5 +1,6 @@
 import express from "express";
 import { z } from "zod";
+import { pool } from "./db.js";
 
 
 const app = express();
@@ -24,8 +25,9 @@ const applicationSchema = z.object({
   followup_date: z.iso.date(),
 });
 
-app.get("/api/applications", (req, res) => {
-  res.json(applications);
+app.get("/api/applications", async (req, res) => { // ← เพิ่ม async
+  const result = await pool.query("SELECT * FROM applications ORDER By id");
+  res.json(result.rows);
 });
 
 app.get("/api/applications/:id", (req, res) => {
