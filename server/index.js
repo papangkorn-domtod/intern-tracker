@@ -144,6 +144,13 @@ app.post("/api/companies", async (req, res) => {
     res.status(201).json(inserted.rows[0]);
 })
 
+app.delete("/api/companies/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  const deleted = await pool.query("DELETE FROM companies WHERE id = $1 RETURNING id", [id]);
+  if (deleted.rows.length === 0) return res.status(404).json({ error: "ไม่พบบริษัท" });
+  res.status(204).send();
+});
+
 // จับทุกคำขอที่ไม่ตรงกับ route ไหนเลย → ตอบ 404 เป็น JSON
 app.use((req, res) => {
   res.status(404).json({ error: `ไม่พบ ${req.method} ${req.url}` });
