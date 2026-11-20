@@ -70,3 +70,13 @@ Content-Type: application/json
 
 ### ลบบริษัท
 DELETE http://localhost:3000/api/companies/1
+
+### แก้ไขบริษัท
+PUT http://localhost:3000/api/companies/2
+Content-Type: application/json
+
+{
+  "name": "บริษัท XYZ",
+  "website": "https://xyz.co.th",
+  "apply_deadline": "2027-03-15"
+}

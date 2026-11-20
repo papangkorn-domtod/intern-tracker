@@ -141,8 +141,26 @@ app.post("/api/companies", async (req, res) => {
   const inserted = await pool.query(
     `INSERT INTO companies (user_id, name, website, apply_deadline) VALUES ($1, $2, $3, $4) RETURNING *`,
     [userId, name, website, apply_deadline]);
-    res.status(201).json(inserted.rows[0]);
+  res.status(201).json(inserted.rows[0]);
 })
+
+app.put("/api/companies/:id", async (req, res) => {
+  const id = Number(req.params.id);
+
+  // ด่าน 1: มีบริษัทนี้ไหม
+  const found = await pool.query("SELECT id FROM companies WHERE id = $1", [id]);
+  if (found.rows.length === 0) return res.status(404).json({ error: "ไม่พบบริษัท" });
+
+  // ด่าน 2: ข้อมูลถูกไหม
+  const result = companySchema.safeParse(req.body);
+  if (!result.success) return res.status(400).json({ error: "ข้อมูลไม่ถูกต้อง", details: result.error.issues });
+
+  const { name, website, apply_deadline } = result.data;
+  const updated = await pool.query(
+    `UPDATE companies SET name = $1, website = $2, apply_deadline = $3 WHERE id = $4 RETURNING *`,
+    [name, website, apply_deadline, id]);
+  res.json(updated.rows[0]);
+});
 
 app.delete("/api/companies/:id", async (req, res) => {
   const id = Number(req.params.id);
