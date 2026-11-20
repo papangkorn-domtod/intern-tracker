@@ -2,7 +2,7 @@
 GET http://localhost:3000/api/applications
 
 ### ดูใบเดียว
-GET http://localhost:3000/api/applications/1
+GET http://localhost:3000/api/applications/4
 
 ### เพิ่มใบสมัคร
 POST http://localhost:3000/api/applications
@@ -34,3 +34,36 @@ Content-Type: application/json
 
 ### ลบใบสมัคร
 DELETE http://localhost:3000/api/applications/11
+
+### ดูบริษัททั้งหมด
+GET http://localhost:3000/api/companies
+
+### ดูบริษัทเดียว
+GET http://localhost:3000/api/companies/1
+
+### เพิ่มบริษัท (ครบทุกช่อง)
+POST http://localhost:3000/api/companies
+Content-Type: application/json
+
+{
+  "name": "บริษัท LINE MAN",
+  "website": "https://lineman.line.me",
+  "apply_deadline": "2027-02-28"
+}
+
+### เพิ่มบริษัท (มีแค่ชื่อ)
+POST http://localhost:3000/api/companies
+Content-Type: application/json
+
+{
+  "name": "บริษัท Agoda"
+}
+
+### เว็บไซต์ผิดรูปแบบ
+POST http://localhost:3000/api/companies
+Content-Type: application/json
+
+{
+  "name": "บริษัท ทดสอบ",
+  "website": "abc"
+}
