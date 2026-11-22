@@ -1,9 +1,9 @@
 -- 1) ล้างข้อมูลเก่าทั้งหมด และให้ id เริ่มนับที่ 1 ใหม่
 TRUNCATE users, companies, applications RESTART IDENTITY CASCADE;
 
--- 2) ผู้ใช้ (ต้องมาก่อน เพราะตารางอื่นชี้มาที่ users)
+-- รหัสผ่านทดสอบ: papang1234
 INSERT INTO users (email, password_hash) VALUES
-  ('papang@mail.com', 'not-a-real-hash');
+  ('papang@mail.com', '$2b$10$HNBOai8xLprL80fS5C8iYeEiCZxKJ1r9zGNUSr7ii.B6UMtSfx.pu');
 
 -- 3) บริษัท (ต้องมาก่อน applications)
 INSERT INTO companies (user_id, name, website, apply_deadline) VALUES
