@@ -1,6 +1,7 @@
 import express from "express";
 import { z } from "zod";
 import { pool } from "./db.js";
+import bcrypt from "bcryptjs";
 
 
 const app = express();
@@ -160,8 +161,31 @@ app.put("/api/companies/:id", async (req, res) => {
     `UPDATE companies SET name = $1, website = $2, apply_deadline = $3 WHERE id = $4 RETURNING *`,
     [name, website, apply_deadline, id]);
   res.json(updated.rows[0]);
+});                                   // ← PUT จบตรงนี้
+
+// ===== auth =====                   ← auth เริ่มตรงนี้ ชิดซ้ายสุด
+const registerSchema = z.object({
+  email: z.email(),
+  password: z.string().min(8),
 });
 
+app.post("/api/auth/register", async (req, res) => {
+  // ด่าน 1: ข้อมูลถูกรูปแบบไหม
+  const result = registerSchema.safeParse(req.body);
+  if (!result.success) return res.status(400).json({ error: "ข้อมูลไม่ถูกต้อง", details: result.error.issues });
+  const { email, password } = result.data;
+
+  // ด่าน 2: อีเมลนี้มีคนใช้แล้วหรือยัง
+  const existing = await pool.query("SELECT id FROM users WHERE email = $1", [email]);
+  if (existing.rows.length > 0) return res.status(409).json({ error: "อีเมลนี้ถูกใช้แล้ว" });
+
+  // ทำงาน: ปั่นรหัสแล้วบันทึก
+  const passwordHash = await bcrypt.hash(password, 10);
+  const inserted = await pool.query(
+    "INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, email",
+    [email, passwordHash]);
+  res.status(201).json(inserted.rows[0]);
+});
 app.delete("/api/companies/:id", async (req, res) => {
   const id = Number(req.params.id);
   const deleted = await pool.query("DELETE FROM companies WHERE id = $1 RETURNING id", [id]);

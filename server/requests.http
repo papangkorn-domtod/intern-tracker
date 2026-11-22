@@ -80,3 +80,21 @@ Content-Type: application/json
   "website": "https://xyz.co.th",
   "apply_deadline": "2027-03-15"
 }
+
+### สมัครสมาชิก
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "test@mail.com",
+  "password": "mypassword123"
+}
+
+### สมัครด้วยรหัสสั้นเกินไป
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "short@mail.com",
+  "password": "123"
+}
