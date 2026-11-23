@@ -100,6 +100,7 @@ Content-Type: application/json
 }
 
 ### login (ถูกต้อง)
+# @name login
 POST http://localhost:3000/api/auth/login
 Content-Type: application/json
 
@@ -125,3 +126,30 @@ Content-Type: application/json
   "email": "nobody@mail.com",
   "password": "papang1234"
 }
+
+### ดูใบสมัคร (ส่ง token ไปด้วย)
+GET http://localhost:3000/api/applications
+Authorization: Bearer {{login.response.body.token}}
+
+### สมัคร user คนที่ 2
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "test@mail.com",
+  "password": "mypassword123"
+}
+
+### login user คนที่ 2
+# @name login2
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@mail.com",
+  "password": "mypassword123"
+}
+
+### ดูใบสมัครของ user คนที่ 2
+GET http://localhost:3000/api/applications
+Authorization: Bearer {{login2.response.body.token}}

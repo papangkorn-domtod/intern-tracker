@@ -9,6 +9,23 @@ const app = express();
 app.use(express.json());
 const PORT = 3000;
 
+// การ์ดตรวจริสต์แบนด์: ใช้กับ route ที่ต้อง login ก่อน
+function requireAuth(req, res, next) {
+  const header = req.headers.authorization;    // ได้ "Bearer eyJ..."
+  if (!header || !header.startsWith("Bearer ")) {
+    return res.status(401).json({ error: "กรุณาเข้าสู่ระบบ" });
+  }
+  const token = header.slice(7);    // ตัด "Bearer " (7 ตัวอักษร) ออก
+
+  try {
+    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    req.userId = payload.userId;     // แปะไว้ให้ route ใช้ต่อ
+    next();       // ผ่าน! ไปที่ route ได้
+  }catch {
+    return res.status(401).json({ error: "token ไม่ถูกต้องหรือหมดอายุ"});
+  }
+}
+
 app.get("/", (req, res) => {
   res.json({ message: "สวัสดีจาก API" });
 });
@@ -27,13 +44,17 @@ const applicationSchema = z.object({
   followup_date: z.iso.date(),
 });
 
+app.use("/api/applications", requireAuth);  // ← ใหม่: ทุก route ที่ขึ้นต้นด้วย /api/applications ต้องผ่านการ์ด
+app.use("/api/companies", requireAuth); // ← ใหม่
+
 app.get("/api/applications", async (req, res) => { // ← เพิ่ม async
   const result = await pool.query(`
     SELECT applications.*, companies.name AS company_name
     FROM applications
     JOIN companies ON applications.company_id = companies.id
+    WHERE applications.user_id = $1
     ORDER BY applications.id
-    `);
+    `, [req.userId]);
   res.json(result.rows);
 });
 
@@ -44,8 +65,8 @@ app.get("/api/applications/:id", async (req, res) => {
     SELECT applications.*, companies.name AS company_name
     FROM applications
     JOIN companies ON applications.company_id = companies.id
-    WHERE applications.id = $1
-    `, [id]);
+    WHERE applications.id = $1 AND applications.user_id = $2
+    `, [id], req.userId);
 
   if (result.rows.length === 0) {
     return res.status(404).json({ error: "ไม่พบใบสมัคร" });
@@ -62,7 +83,7 @@ app.post("/api/applications", async (req, res) => {
   }
 
   const { company_id, position, status, followup_date } = result.data;
-  const userId = 1;                        // ชั่วคราว จนกว่าจะมีระบบ login (วันที่ 12)
+  const userId = req.userId;                        // ชั่วคราว จนกว่าจะมีระบบ login (วันที่ 12)
 
   const inserted = await pool.query(
     `INSERT INTO applications (user_id, company_id, position, status, followup_date)
@@ -78,7 +99,7 @@ app.put("/api/applications/:id", async (req, res) => {
   const id = Number(req.params.id);
 
   // ด่าน 404: มีใบนี้ในฐานข้อมูลไหม
-  const found = await pool.query("SELECT id FROM applications WHERE id = $1", [id]);
+  const found = await pool.query("SELECT id FROM applications WHERE id = $1 AND user_id = $2", [id, req.userId]);
   if (found.rows.length === 0) {
     return res.status(404).json({ error: "ไม่พบใบสมัคร" });
   }
@@ -106,8 +127,8 @@ app.delete("/api/applications/:id", async (req, res) => {
   const id = Number(req.params.id);
 
   const deleted = await pool.query(
-    "DELETE FROM applications WHERE id = $1 RETURNING id",
-    [id]
+    "DELETE FROM applications WHERE id = $1 AND user_id = $2 RETURNING id",
+    [id, req.userId]
   );
 
   if (deleted.rows.length === 0) {
