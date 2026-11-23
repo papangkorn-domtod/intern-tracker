@@ -1,3 +1,4 @@
+import jwt from "jsonwebtoken";
 import express from "express";
 import { z } from "zod";
 import { pool } from "./db.js";
@@ -167,6 +168,31 @@ app.put("/api/companies/:id", async (req, res) => {
 const registerSchema = z.object({
   email: z.email(),
   password: z.string().min(8),
+});
+
+const loginSchema = z.object({
+  email: z.email(),
+  password: z.string().min(1),
+});
+
+app.post("/api/auth/login", async (req, res) => {
+   // ด่าน 1: ข้อมูลถูกรูปแบบไหม
+   const result = loginSchema.safeParse(req.body);
+   if (!result.success) return res.status(400).json({ error: "ข้อมูลไม่ถูกต้อง", details: result.error.issues });
+   const { email, password } = result.data;
+
+   // ด่าน 2: มีอีเมลนี้ไหม
+   const found = await pool.query("SELECT id, password_hash FROM users WHERE email = $1", [email]);
+   const user = found.rows[0];
+   if (!user) return res.status(401).json({ error: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" });
+
+   // ด่าน 3: รหัสถูกไหม
+   const ok = await bcrypt.compare(password, user.password_hash);
+   if (!ok) return res.status(401).json({ error: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" });
+
+   // ผ่านหมด: ออก token
+   const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET, { expiresIn: "1d" });
+   res.json({ token });
 });
 
 app.post("/api/auth/register", async (req, res) => {

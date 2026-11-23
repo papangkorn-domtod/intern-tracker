@@ -98,3 +98,30 @@ Content-Type: application/json
   "email": "short@mail.com",
   "password": "123"
 }
+
+### login (ถูกต้อง)
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "papang@mail.com",
+  "password": "papang1234"
+}
+
+### login (รหัสผิด)
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "papang@mail.com",
+  "password": "wrongpass"
+}
+
+### login (ไม่มีอีเมลนี้)
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "nobody@mail.com",
+  "password": "papang1234"
+}
