@@ -145,13 +145,13 @@ const companySchema = z.object({
 });
 
 app.get("/api/companies", async (req, res) => {
-  const result = await pool.query("SELECT * FROM companies ORDER BY id");
+  const result = await pool.query("SELECT * FROM companies WHERE user_id = $1 ORDER BY id", [req.userId]);
   res.json(result.rows);
 });
 
 app.get("/api/companies/:id", async (req, res) => {
   const id = Number(req.params.id);
-  const result = await pool.query("SELECT * FROM companies WHERE id = $1", [id]);
+  const result = await pool.query("SELECT * FROM companies WHERE id = $1 AND user_id = $2", [id, req.userId]);
   if (result.rows.length === 0) return res.status(404).json({ error: "ไม่พบบริษัท" });
   res.json(result.rows[0]);
 })
@@ -160,7 +160,7 @@ app.post("/api/companies", async (req, res) => {
   const result = companySchema.safeParse(req.body);
   if (!result.success) return res.status(400).json({ error: "ข้อมูลไม่ถูกต้อง", details: result.error.issues });
   const { name, website, apply_deadline } = result.data;
-  const userId = 1; // ชั่วคราวจนกว่าจะมีระบบ login
+  const userId = req.userId; // ชั่วคราวจนกว่าจะมีระบบ login
   const inserted = await pool.query(
     `INSERT INTO companies (user_id, name, website, apply_deadline) VALUES ($1, $2, $3, $4) RETURNING *`,
     [userId, name, website, apply_deadline]);
@@ -171,7 +171,7 @@ app.put("/api/companies/:id", async (req, res) => {
   const id = Number(req.params.id);
 
   // ด่าน 1: มีบริษัทนี้ไหม
-  const found = await pool.query("SELECT id FROM companies WHERE id = $1", [id]);
+  const found = await pool.query("SELECT id FROM companies WHERE id = $1 AND user_id = $2", [id, req.userId]);
   if (found.rows.length === 0) return res.status(404).json({ error: "ไม่พบบริษัท" });
 
   // ด่าน 2: ข้อมูลถูกไหม
@@ -235,7 +235,7 @@ app.post("/api/auth/register", async (req, res) => {
 });
 app.delete("/api/companies/:id", async (req, res) => {
   const id = Number(req.params.id);
-  const deleted = await pool.query("DELETE FROM companies WHERE id = $1 RETURNING id", [id]);
+  const deleted = await pool.query("DELETE FROM companies WHERE id = $1 AND user_id = $2 RETURNING id", [id, req.userId]);
   if (deleted.rows.length === 0) return res.status(404).json({ error: "ไม่พบบริษัท" });
   res.status(204).send();
 });
