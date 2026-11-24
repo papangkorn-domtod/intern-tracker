@@ -153,3 +153,11 @@ Content-Type: application/json
 ### ดูใบสมัครของ user คนที่ 2
 GET http://localhost:3000/api/applications
 Authorization: Bearer {{login2.response.body.token}}
+
+### admin ดูผู้ใช้ทั้งหมด (papang)
+GET http://localhost:3000/api/admin/users
+Authorization: Bearer {{login.response.body.token}}
+
+### admin ดูผู้ใช้ทั้งหมด (test)
+GET http://localhost:3000/api/admin/users
+Authorization: Bearer {{login2.response.body.token}}

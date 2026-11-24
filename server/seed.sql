@@ -2,8 +2,8 @@
 TRUNCATE users, companies, applications RESTART IDENTITY CASCADE;
 
 -- รหัสผ่านทดสอบ: papang1234
-INSERT INTO users (email, password_hash) VALUES
-  ('papang@mail.com', '$2b$10$HNBOai8xLprL80fS5C8iYeEiCZxKJ1r9zGNUSr7ii.B6UMtSfx.pu');
+INSERT INTO users (email, password_hash, role) VALUES
+  ('papang@mail.com', '$2b$10$HNBOai8xLprL80fS5C8iYeEiCZxKJ1r9zGNUSr7ii.B6UMtSfx.pu', 'admin');
 
 -- 3) บริษัท (ต้องมาก่อน applications)
 INSERT INTO companies (user_id, name, website, apply_deadline) VALUES

@@ -9,6 +9,7 @@ const app = express();
 app.use(express.json());
 const PORT = 3000;
 
+
 // การ์ดตรวจริสต์แบนด์: ใช้กับ route ที่ต้อง login ก่อน
 function requireAuth(req, res, next) {
   const header = req.headers.authorization;    // ได้ "Bearer eyJ..."
@@ -20,22 +21,33 @@ function requireAuth(req, res, next) {
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
     req.userId = payload.userId;     // แปะไว้ให้ route ใช้ต่อ
+    req.role = payload.role;
     next();       // ผ่าน! ไปที่ route ได้
   }catch {
     return res.status(401).json({ error: "token ไม่ถูกต้องหรือหมดอายุ"});
   }
 }
 
+
+function requireAdmin(req, res, next) {
+  if (req.role !== "admin") return res.status(403).json({ error: "ต้องเป็น admin เท่านั้น "});
+next();
+}
+
+
 app.get("/", (req, res) => {
   res.json({ message: "สวัสดีจาก API" });
 });
+
 
 let applications = [
   { id: 1, company_id: 1, position: "Frontend Intern", status: "applied", followup_date: "2027-03-01" },
   { id: 2, company_id: 2, position: "Full-stack Intern", status: "interview", followup_date: "2027-03-05" },
 ];
 
+
 let nextId = 3;
+
 
 const applicationSchema = z.object({
   company_id: z.int().positive(),
@@ -44,8 +56,10 @@ const applicationSchema = z.object({
   followup_date: z.iso.date(),
 });
 
+
 app.use("/api/applications", requireAuth);  // ← ใหม่: ทุก route ที่ขึ้นต้นด้วย /api/applications ต้องผ่านการ์ด
 app.use("/api/companies", requireAuth); // ← ใหม่
+
 
 app.get("/api/applications", async (req, res) => { // ← เพิ่ม async
   const result = await pool.query(`
@@ -57,6 +71,7 @@ app.get("/api/applications", async (req, res) => { // ← เพิ่ม async
     `, [req.userId]);
   res.json(result.rows);
 });
+
 
 app.get("/api/applications/:id", async (req, res) => {
   const id = Number(req.params.id);
@@ -74,6 +89,7 @@ app.get("/api/applications/:id", async (req, res) => {
 
   res.json(result.rows[0]);
 });
+
 
 app.post("/api/applications", async (req, res) => {
   // ด่าน 400: ตรวจข้อมูลด้วย Zod (เหมือนเดิม)
@@ -94,6 +110,7 @@ app.post("/api/applications", async (req, res) => {
 
   res.status(201).json(inserted.rows[0]);
 });
+
 
 app.put("/api/applications/:id", async (req, res) => {
   const id = Number(req.params.id);
@@ -123,6 +140,7 @@ app.put("/api/applications/:id", async (req, res) => {
   res.json(updated.rows[0]);
 });
 
+
 app.delete("/api/applications/:id", async (req, res) => {
   const id = Number(req.params.id);
 
@@ -138,16 +156,19 @@ app.delete("/api/applications/:id", async (req, res) => {
   res.status(204).send();
 });
 
+
 const companySchema = z.object({
   name: z.string().min(1),
   website: z.url().optional(),
   apply_deadline: z.iso.date().optional(),
 });
 
+
 app.get("/api/companies", async (req, res) => {
   const result = await pool.query("SELECT * FROM companies WHERE user_id = $1 ORDER BY id", [req.userId]);
   res.json(result.rows);
 });
+
 
 app.get("/api/companies/:id", async (req, res) => {
   const id = Number(req.params.id);
@@ -155,6 +176,7 @@ app.get("/api/companies/:id", async (req, res) => {
   if (result.rows.length === 0) return res.status(404).json({ error: "ไม่พบบริษัท" });
   res.json(result.rows[0]);
 })
+
 
 app.post("/api/companies", async (req, res) => {
   const result = companySchema.safeParse(req.body);
@@ -166,6 +188,7 @@ app.post("/api/companies", async (req, res) => {
     [userId, name, website, apply_deadline]);
   res.status(201).json(inserted.rows[0]);
 })
+
 
 app.put("/api/companies/:id", async (req, res) => {
   const id = Number(req.params.id);
@@ -185,16 +208,21 @@ app.put("/api/companies/:id", async (req, res) => {
   res.json(updated.rows[0]);
 });                                   // ← PUT จบตรงนี้
 
+
+
+
 // ===== auth =====                   ← auth เริ่มตรงนี้ ชิดซ้ายสุด
 const registerSchema = z.object({
   email: z.email(),
   password: z.string().min(8),
 });
 
+
 const loginSchema = z.object({
   email: z.email(),
   password: z.string().min(1),
 });
+
 
 app.post("/api/auth/login", async (req, res) => {
    // ด่าน 1: ข้อมูลถูกรูปแบบไหม
@@ -203,7 +231,7 @@ app.post("/api/auth/login", async (req, res) => {
    const { email, password } = result.data;
 
    // ด่าน 2: มีอีเมลนี้ไหม
-   const found = await pool.query("SELECT id, password_hash FROM users WHERE email = $1", [email]);
+   const found = await pool.query("SELECT id, password_hash, role FROM users WHERE email = $1", [email]);
    const user = found.rows[0];
    if (!user) return res.status(401).json({ error: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" });
 
@@ -212,9 +240,17 @@ app.post("/api/auth/login", async (req, res) => {
    if (!ok) return res.status(401).json({ error: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" });
 
    // ผ่านหมด: ออก token
-   const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET, { expiresIn: "1d" });
+   const token = jwt.sign({ userId: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: "1d" });
    res.json({ token });
 });
+
+
+// ====== admin ======
+app.get("/api/admin/users", requireAuth, requireAdmin, async (req, res) => {
+  const result = await pool.query("SELECT id, email, role FROM users ORDER BY id");
+  res.json(result.rows);
+});
+
 
 app.post("/api/auth/register", async (req, res) => {
   // ด่าน 1: ข้อมูลถูกรูปแบบไหม
@@ -233,12 +269,15 @@ app.post("/api/auth/register", async (req, res) => {
     [email, passwordHash]);
   res.status(201).json(inserted.rows[0]);
 });
+
+
 app.delete("/api/companies/:id", async (req, res) => {
   const id = Number(req.params.id);
   const deleted = await pool.query("DELETE FROM companies WHERE id = $1 AND user_id = $2 RETURNING id", [id, req.userId]);
   if (deleted.rows.length === 0) return res.status(404).json({ error: "ไม่พบบริษัท" });
   res.status(204).send();
 });
+
 
 // จับทุกคำขอที่ไม่ตรงกับ route ไหนเลย → ตอบ 404 เป็น JSON
 app.use((req, res) => {
@@ -250,6 +289,7 @@ app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ error: "เกิดข้อผิดพลาดใน server" });
 });
+
 
 app.listen(PORT, () => {
   console.log(`Server รันที่ http://localhost:${PORT}`);
