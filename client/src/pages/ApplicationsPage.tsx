@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router";
 
 type Application = {
   id: number;
@@ -12,6 +13,12 @@ export default function ApplicationsPage() {
   const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    localStorage.removeItem("token");
+    navigate("/login");
+  }
 
   useEffect(() => {
     async function loadApplications() {
@@ -37,7 +44,12 @@ export default function ApplicationsPage() {
 
   return (
     <div className="max-w-2xl mx-auto mt-10 p-6">
-      <h1 className="text-2xl font-bold mb-4">ใบสมัครของฉัน</h1>
+      <div className="flex items-center justify-between mb-4">
+        <h1 className="text-2xl font-bold">ใบสมัครของฉัน</h1>
+        <button onClick={handleLogout} className="px-3 py-1 border rounded hover:bg-slate-100">
+          ออกจากระบบ
+        </button>
+      </div>
       <ul className="space-y-2">
         {applications.map((application) => (
           <li key={application.id} className="p-3 border rounded">
