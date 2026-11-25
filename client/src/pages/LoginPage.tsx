@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from "react";
+import { useNavigate } from "react-router";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [token, setToken] = useState<string | null>(localStorage.getItem("token"));
+  const navigate = useNavigate();
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -21,8 +22,8 @@ export default function LoginPage() {
       setError(data.error);
       return;
     }
-    setToken(data.token);
     localStorage.setItem("token", data.token);
+    navigate("/");
   }
 
   return (
@@ -48,7 +49,6 @@ export default function LoginPage() {
             เข้าสู่ระบบ
           </button>
       </form>
-      {token && <p className="mt-4 text-sm break-all">token: {token}</p>}
     </div>
   );
 }

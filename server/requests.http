@@ -161,3 +161,7 @@ Authorization: Bearer {{login.response.body.token}}
 ### admin ดูผู้ใช้ทั้งหมด (test)
 GET http://localhost:3000/api/admin/users
 Authorization: Bearer {{login2.response.body.token}}
+
+### ดูใบเดียว (ส่ง token)
+GET http://localhost:3000/api/applications/1
+Authorization: Bearer {{login.response.body.token}}
