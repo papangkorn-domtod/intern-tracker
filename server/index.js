@@ -81,7 +81,7 @@ app.get("/api/applications/:id", async (req, res) => {
     FROM applications
     JOIN companies ON applications.company_id = companies.id
     WHERE applications.id = $1 AND applications.user_id = $2
-    `, [id], req.userId);
+    `, [id, req.userId]);
 
   if (result.rows.length === 0) {
     return res.status(404).json({ error: "ไม่พบใบสมัคร" });
