@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { getRole } from "../auth";
 
 type Application = {
   id: number;
@@ -45,7 +46,13 @@ export default function ApplicationsPage() {
   return (
     <div className="max-w-2xl mx-auto mt-10 p-6">
       <div className="flex items-center justify-between mb-4">
-        <h1 className="text-2xl font-bold">ใบสมัครของฉัน</h1>
+        <div>
+          <h1 className="text-2xl font-bold">ใบสมัครของฉัน</h1>
+          <p className="text-sm text-slate-600">บทบาท: {getRole()}</p>
+          {getRole() === "admin" && (
+            <Link to="/admin" className="text-sm text-blue-600 hover:underline">จัดการผู้ใช้ →</Link>
+          )}
+        </div>
         <button onClick={handleLogout} className="px-3 py-1 border rounded hover:bg-slate-100">
           ออกจากระบบ
         </button>
