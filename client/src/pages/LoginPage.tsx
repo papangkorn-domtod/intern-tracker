@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -49,6 +49,9 @@ export default function LoginPage() {
             เข้าสู่ระบบ
           </button>
       </form>
+      <p className="mt-4 text-sm text-center">
+        ยังไม่มีบัญชี? <Link to="/register" className="text-blue-600 hover:underline">สมัครสมาชิก</Link>
+      </p>
     </div>
   );
 }
