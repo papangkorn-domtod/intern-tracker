@@ -54,6 +54,8 @@ const applicationSchema = z.object({
   position: z.string().min(1),
   status: z.enum(["applied", "interview", "offer", "rejected"]),
   followup_date: z.iso.date(),
+  applied_date: z.iso.date().optional(),
+  notes: z.string().optional(),
 });
 
 
@@ -98,14 +100,14 @@ app.post("/api/applications", async (req, res) => {
     return res.status(400).json({ error: "ข้อมูลไม่ถูกต้อง", details: result.error.issues });
   }
 
-  const { company_id, position, status, followup_date } = result.data;
+  const { company_id, position, status, followup_date, applied_date, notes } = result.data;
   const userId = req.userId;                        // ชั่วคราว จนกว่าจะมีระบบ login (วันที่ 12)
 
   const inserted = await pool.query(
-    `INSERT INTO applications (user_id, company_id, position, status, followup_date)
-     VALUES ($1, $2, $3, $4, $5)
-     RETURNING *`,
-    [userId, company_id, position, status, followup_date]
+    `INSERT INTO applications (user_id, company_id, position, status, followup_date, applied_date, notes)
+    VALUES ($1, $2, $3, $4, $5, $6, $7)
+    RETURNING *`,
+    [userId, company_id, position, status, followup_date, applied_date, notes]
   );
 
   res.status(201).json(inserted.rows[0]);
@@ -128,13 +130,13 @@ app.put("/api/applications/:id", async (req, res) => {
   }
 
   // แก้ไขในฐานข้อมูล
-  const { company_id, position, status, followup_date } = result.data;
+  const { company_id, position, status, followup_date, applied_date, notes } = result.data;
   const updated = await pool.query(
     `UPDATE applications
-     SET company_id = $1, position = $2, status = $3, followup_date = $4
-     WHERE id = $5
-     RETURNING *`,
-    [company_id, position, status, followup_date, id]
+    SET company_id = $1, position = $2, status = $3, followup_date = $4, applied_date = $5, notes = $6
+    WHERE id = $7
+    RETURNING *`,
+    [company_id, position, status, followup_date, applied_date, notes, id]
   );
 
   res.json(updated.rows[0]);
