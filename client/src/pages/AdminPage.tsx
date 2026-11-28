@@ -9,6 +9,7 @@ type User = {
 
 export default function AdminPage() {
   const [users, setUsers] = useState<User[]>([]);
+   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -23,11 +24,14 @@ export default function AdminPage() {
         setUsers(data);
       } catch (err) {
         if (err instanceof Error) setError(err.message);
+      } finally {
+        setLoading(false);
       }
     }
     loadUsers();
   }, []);
-
+  
+   if (loading) return <p className="p-6">กำลังโหลด...</p>
   if (error) return <p className="p-6 text-red-600">{error}</p>;
 
   return (
