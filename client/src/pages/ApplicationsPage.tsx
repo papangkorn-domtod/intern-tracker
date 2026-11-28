@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router";
 import { getRole } from "../auth";
+import { apiFetch } from "../api";
 
 type Application = {
   id: number;
@@ -24,12 +25,7 @@ export default function ApplicationsPage() {
   useEffect(() => {
     async function loadApplications() {
       try {
-        const token = localStorage.getItem("token");
-        const res = await fetch("/api/applications", {
-          headers: {Authorization: `Bearer ${token}` },
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error);
+       const data = await apiFetch("/api/applications");
         setApplications(data);
       } catch (err) {
         if (err instanceof Error) setError(err.message);

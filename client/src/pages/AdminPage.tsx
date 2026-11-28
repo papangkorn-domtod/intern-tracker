@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router";
+import { apiFetch } from "../api";
 
 type User = {
   id: number;
@@ -15,12 +16,7 @@ export default function AdminPage() {
   useEffect(() => {
     async function loadUsers() {
       try {
-        const token = localStorage.getItem("token");
-        const res = await fetch("/api/admin/users", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error);
+       const data = await apiFetch("/api/admin/users");
         setUsers(data);
       } catch (err) {
         if (err instanceof Error) setError(err.message);
@@ -30,7 +26,7 @@ export default function AdminPage() {
     }
     loadUsers();
   }, []);
-  
+
    if (loading) return <p className="p-6">กำลังโหลด...</p>
   if (error) return <p className="p-6 text-red-600">{error}</p>;
 

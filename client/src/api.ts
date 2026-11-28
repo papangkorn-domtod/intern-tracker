@@ -1,0 +1,16 @@
+export async function apiFetch(url: string) {
+  const token = localStorage.getItem("token");
+  const res = await fetch(url, {
+    headers: {Authorization: `Bearer ${token}` },
+  });
+
+  if (res.status === 401) {
+    localStorage.removeItem("token");
+    window.location.href = "/login";
+    throw new Error("กรุณาเข้าสู่ระบบใหม่");
+  }
+
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error);
+  return data;
+}
