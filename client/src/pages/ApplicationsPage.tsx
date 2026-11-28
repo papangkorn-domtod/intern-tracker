@@ -57,6 +57,9 @@ export default function ApplicationsPage() {
           ออกจากระบบ
         </button>
       </div>
+      {applications.length === 0 && (
+        <p className="text-slate-500">ยังไม่มีใบสมัคร</p>
+      )}
       <ul className="space-y-2">
         {applications.map((application) => (
           <li key={application.id} className="p-3 border rounded">
