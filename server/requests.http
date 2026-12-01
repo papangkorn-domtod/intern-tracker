@@ -165,3 +165,32 @@ Authorization: Bearer {{login2.response.body.token}}
 ### ดูใบเดียว (ส่ง token)
 GET http://localhost:3000/api/applications/1
 Authorization: Bearer {{login.response.body.token}}
+
+### เพิ่มใบสมัคร พร้อมวันที่สมัคร + โน้ต
+POST http://localhost:3000/api/applications
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{
+  "company_id": 1,
+  "position": "QA Intern",
+  "status": "applied",
+  "followup_date": "2027-02-20",
+  "applied_date": "2027-02-01",
+  "notes": "สมัครผ่านเว็ปบริษัท"
+}
+
+
+### แก้ใบสมัคร id 7 (เปลี่ยนสถานะ + โน้ต)
+PUT http://localhost:3000/api/applications/7
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{
+  "company_id": 1,
+  "position": "QA Intern",
+  "status": "interview",
+  "followup_date": "2027-02-25",
+  "applied_date": "2027-02-01",
+  "notes": "ได้นัดสัมภาษณ์แล้ว"
+}

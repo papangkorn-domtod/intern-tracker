@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router";
 import { getRole } from "../auth";
+import { apiFetch } from "../api";
 
 type Application = {
   id: number;
@@ -21,15 +22,20 @@ export default function ApplicationsPage() {
     navigate("/login");
   }
 
+  async function handleDelete(id: number) {
+    if (!confirm("ลบใบสมัครนี้ใช่ไหม")) return;
+    try {
+      await apiFetch(`/api/applications/${id}`, { method: "DELETE" });
+      setApplications(applications.filter((application) => application.id !== id));
+    } catch (err) {
+      if (err instanceof Error) setError(err.message);
+    }
+  }
+
   useEffect(() => {
     async function loadApplications() {
       try {
-        const token = localStorage.getItem("token");
-        const res = await fetch("/api/applications", {
-          headers: {Authorization: `Bearer ${token}` },
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error);
+       const data = await apiFetch("/api/applications");
         setApplications(data);
       } catch (err) {
         if (err instanceof Error) setError(err.message);
@@ -57,12 +63,26 @@ export default function ApplicationsPage() {
           ออกจากระบบ
         </button>
       </div>
+
+      <Link to="/applications/new" className="inline-block mb-4 px-3 py-1 bg-slate-800 text-white rounded">
+      + เพิ่มใบสมัคร
+      </Link>
+
+      {applications.length === 0 && (
+        <p className="text-slate-500">ยังไม่มีใบสมัคร</p>
+      )}
       <ul className="space-y-2">
         {applications.map((application) => (
           <li key={application.id} className="p-3 border rounded">
             <p className="font-semibold">{application.company_name}</p>
             <p>{application.position}</p>
             <p className="text-sm text-slate-600">สถานะ: {application.status}</p>
+            <button
+            onClick={() => handleDelete(application.id)}
+            className="mt-2 text-sm text-red-600 hover:underline"
+            >
+              ลบ
+            </button>
           </li>
         ))}
       </ul>

@@ -1,0 +1,93 @@
+import { useState, useEffect, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router";
+import { apiFetch } from "../api";
+
+type Company = {
+  id: number;
+  name: string;
+};
+
+export default function NewApplicationPage() {
+  const [companies, setCompanies] = useState<Company[]>([]);
+  const [companyId, setCompanyId] = useState("");
+  const [position, setPosition] = useState("");
+  const [followupDate, setFollowupDate] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    async function loadCompanies() {
+      try {
+        const data = await apiFetch("/api/companies");
+        setCompanies(data);
+      } catch (err) {
+        if (err instanceof Error) setError(err.message);
+      }
+    }
+    loadCompanies();
+  }, []);
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+    try {
+      await apiFetch("/api/applications", {
+        method: "POST",
+        body: JSON.stringify({
+          company_id: Number(companyId),
+          position,
+          status: "applied",
+          followup_date: followupDate,
+        }),
+      });
+      navigate("/");
+    } catch (err) {
+      if (err instanceof Error) setError(err.message);
+    }
+  }
+
+  return (
+    <div className="max-w-sm mx-auto mt-10 p-6 border rounded">
+      <h1 className="text-2xl font-bold mb-4">เพิ่มใบสมัคร</h1>
+      <form onSubmit={handleSubmit} className="space-y-3">
+        <select
+          value={companyId}
+          onChange={(e) => setCompanyId(e.target.value)}
+          className="w-full p-2 border rounded"
+          required
+        >
+          <option value="">-- เลือกบริษัท --</option>
+          {companies.map((company) => (
+            <option key={company.id} value={company.id}>
+              {company.name}
+            </option>
+          ))}
+        </select>
+        <input
+          placeholder="ตำแหน่ง เช่น Frontend Intern"
+          value={position}
+          onChange={(e) => setPosition(e.target.value)}
+          className="w-full p-2 border rounded"
+          required
+        />
+        <label className="block text-sm text-slate-600">
+          วันที่จะ follow up
+          <input
+            type="date"
+            value={followupDate}
+            onChange={(e) => setFollowupDate(e.target.value)}
+            className="w-full p-2 border rounded mt-1 text-black"
+            required
+          />
+        </label>
+        {error && <p className="text-red-600">{error}</p>}
+        <button type="submit" className="w-full p-2 bg-slate-800 text-white rounded">
+          บันทึก
+        </button>
+      </form>
+      <Link to="/" className="block mt-4 text-sm text-center text-blue-600 hover:underline">
+        ยกเลิก
+      </Link>
+    </div>
+  );
+}
