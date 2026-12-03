@@ -7,6 +7,7 @@ import GuestRoute from "./components/GuestRoute";
 import AdminPage from "./pages/AdminPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import NewApplicationPage from "./pages/NewApplicationPage";
+import NewCompanyPage from "./pages/NewCompanyPage";
 
 export default function App() {
   return (
@@ -34,6 +35,16 @@ export default function App() {
             </ProtectedRoute>
           }
           />
+
+          <Route
+          path="/companies/new"
+          element={
+            <ProtectedRoute>
+              <NewCompanyPage />
+            </ProtectedRoute>
+          }
+          />
+
         <Route path="/login" element={<GuestRoute><LoginPage /></GuestRoute>} />
         <Route path="/register" element={<GuestRoute><RegisterPage /></GuestRoute >} />
         <Route path="*" element={<NotFoundPage />} />
