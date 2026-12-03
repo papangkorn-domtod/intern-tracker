@@ -13,6 +13,8 @@ export default function NewApplicationPage() {
   const [position, setPosition] = useState("");
   const [followupDate, setFollowupDate] = useState("");
   const [status, setStatus] = useState("applied");
+  const [appliedDate, setAppliedDate] = useState("");
+  const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
@@ -42,6 +44,8 @@ export default function NewApplicationPage() {
           position,
           status,
           followup_date: followupDate,
+          applied_date: appliedDate || undefined,
+          notes: notes || undefined,
         }),
       });
       navigate("/");
@@ -104,6 +108,24 @@ export default function NewApplicationPage() {
             required
           />
         </label>
+
+         <label className="block text-sm text-slate-600">
+          วันที่สมัคร
+          <input
+            type="date"
+            value={appliedDate}
+            onChange={(e) => setAppliedDate(e.target.value)}
+            className="w-full p-2 border rounded mt-1 text-black"
+          />
+        </label>
+        <textarea 
+        placeholder="โน้ต (ไม่บังคับ)"
+        value={notes}
+        onChange={(e) => setNotes(e.target.value)}
+        className="w-full p-2 border rounded"
+        rows={3}
+        />
+
         {error && <p className="text-red-600">{error}</p>}
         <button type="submit" className="w-full p-2 bg-slate-800 text-white rounded">
           บันทึก
