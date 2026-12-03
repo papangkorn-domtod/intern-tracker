@@ -12,6 +12,7 @@ export default function NewApplicationPage() {
   const [companyId, setCompanyId] = useState("");
   const [position, setPosition] = useState("");
   const [followupDate, setFollowupDate] = useState("");
+  const [status, setStatus] = useState("applied");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
@@ -39,7 +40,7 @@ export default function NewApplicationPage() {
         body: JSON.stringify({
           company_id: Number(companyId),
           position,
-          status: "applied",
+          status,
           followup_date: followupDate,
         }),
       });
@@ -81,6 +82,18 @@ export default function NewApplicationPage() {
           className="w-full p-2 border rounded"
           required
         />
+        <select 
+        value={status}
+        onChange={(e) => setStatus(e.target.value)}
+        className="w-full p-2 border rounded"
+        >
+
+          <option value="applied">สมัครแล้ว</option>
+          <option value="interview">ได้นัดสัมภาษณ์</option>
+          <option value="offer">ได้รับข้อเสนอ</option>
+          <option value="rejected">ไม่ผ่าน</option>
+        </select>
+
         <label className="block text-sm text-slate-600">
           วันที่จะ follow up
           <input
