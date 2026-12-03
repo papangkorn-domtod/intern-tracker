@@ -10,7 +10,7 @@ type User = {
 
 export default function AdminPage() {
   const [users, setUsers] = useState<User[]>([]);
-   const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {

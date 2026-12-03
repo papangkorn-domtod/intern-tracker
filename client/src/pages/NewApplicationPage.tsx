@@ -13,6 +13,7 @@ export default function NewApplicationPage() {
   const [position, setPosition] = useState("");
   const [followupDate, setFollowupDate] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -22,6 +23,8 @@ export default function NewApplicationPage() {
         setCompanies(data);
       } catch (err) {
         if (err instanceof Error) setError(err.message);
+      } finally {
+        setLoading(false);
       }
     }
     loadCompanies();
@@ -50,6 +53,13 @@ export default function NewApplicationPage() {
     <div className="max-w-sm mx-auto mt-10 p-6 border rounded">
       <h1 className="text-2xl font-bold mb-4">เพิ่มใบสมัคร</h1>
       <form onSubmit={handleSubmit} className="space-y-3">
+        {loading ? (
+          <p className="text-sm text-slate-600">กำลังโหลด</p>
+        ) : companies.length === 0 ? (
+          <p className="text-sm text-slate-600">
+            ยังไม่มีบริษัท <Link to="/companies/new" className="text-blue-600 hover:underline">เพิ่มบริษัทก่อน</Link>
+          </p>
+        ) : (
         <select
           value={companyId}
           onChange={(e) => setCompanyId(e.target.value)}
@@ -63,6 +73,7 @@ export default function NewApplicationPage() {
             </option>
           ))}
         </select>
+        )}
         <input
           placeholder="ตำแหน่ง เช่น Frontend Intern"
           value={position}
