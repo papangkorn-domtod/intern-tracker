@@ -40,15 +40,6 @@ app.get("/", (req, res) => {
 });
 
 
-let applications = [
-  { id: 1, company_id: 1, position: "Frontend Intern", status: "applied", followup_date: "2027-03-01" },
-  { id: 2, company_id: 2, position: "Full-stack Intern", status: "interview", followup_date: "2027-03-05" },
-];
-
-
-let nextId = 3;
-
-
 const applicationSchema = z.object({
   company_id: z.int().positive(),
   position: z.string().min(1),
@@ -101,7 +92,7 @@ app.post("/api/applications", async (req, res) => {
   }
 
   const { company_id, position, status, followup_date, applied_date, notes } = result.data;
-  const userId = req.userId;                        // ชั่วคราว จนกว่าจะมีระบบ login (วันที่ 12)
+  const userId = req.userId;                       
 
   const inserted = await pool.query(
     `INSERT INTO applications (user_id, company_id, position, status, followup_date, applied_date, notes)
@@ -184,7 +175,7 @@ app.post("/api/companies", async (req, res) => {
   const result = companySchema.safeParse(req.body);
   if (!result.success) return res.status(400).json({ error: "ข้อมูลไม่ถูกต้อง", details: result.error.issues });
   const { name, website, apply_deadline } = result.data;
-  const userId = req.userId; // ชั่วคราวจนกว่าจะมีระบบ login
+  const userId = req.userId; 
   const inserted = await pool.query(
     `INSERT INTO companies (user_id, name, website, apply_deadline) VALUES ($1, $2, $3, $4) RETURNING *`,
     [userId, name, website, apply_deadline]);
@@ -275,9 +266,16 @@ app.post("/api/auth/register", async (req, res) => {
 
 app.delete("/api/companies/:id", async (req, res) => {
   const id = Number(req.params.id);
-  const deleted = await pool.query("DELETE FROM companies WHERE id = $1 AND user_id = $2 RETURNING id", [id, req.userId]);
-  if (deleted.rows.length === 0) return res.status(404).json({ error: "ไม่พบบริษัท" });
-  res.status(204).send();
+  try {
+    const deleted = await pool.query("DELETE FROM companies WHERE id = $1 AND user_id = $2 RETURNING id", [id, req.userId]);
+    if (deleted.rows.length === 0) return res.status(404).json({ error: "ไม่พบบริษัท" });
+    res.status(204).send();
+  } catch (err) {
+    if (err.code === "23503") {
+      return res.status(409).json({ error: "ลบไม่ได้ เพราะยังมีใบสมัครของบริษัทนี้อยู่" });
+    }
+    throw err;
+  }
 });
 
 

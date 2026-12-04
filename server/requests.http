@@ -194,3 +194,8 @@ Content-Type: application/json
   "applied_date": "2027-02-01",
   "notes": "ได้นัดสัมภาษณ์แล้ว"
 }
+
+
+### ลบบริษัทที่มีใบสมัครผูกอยู่ (ควรได้ 409)
+DELETE http://localhost:3000/api/companies/1
+Authorization: Bearer {{login.response.body.token}}

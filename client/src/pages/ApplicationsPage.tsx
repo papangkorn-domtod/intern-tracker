@@ -9,6 +9,8 @@ type Application = {
   position: string;
   status: "applied" | "interview" | "offer" | "rejected";
   followup_date: string | null;
+  applied_date: string | null;
+  notes: string | null;
 };
 
 export default function ApplicationsPage() {
@@ -77,6 +79,17 @@ export default function ApplicationsPage() {
             <p className="font-semibold">{application.company_name}</p>
             <p>{application.position}</p>
             <p className="text-sm text-slate-600">สถานะ: {application.status}</p>
+            {application.followup_date && (
+              <p className="text-sm text-slate-600">follow up: {application.followup_date}</p>
+            )}
+            {application.applied_date && (
+              <p className="text-sm text-slate-600">สมัครเมื่อ: {application.applied_date}</p>
+            )}
+            {application.notes && (
+              <p className="text-sm text-slate-600">โน้ต: {application.notes}</p>
+            )}
+
+            <Link to={`/applications/${application.id}/edit`} className="mt-2 mr-3 text-sm text-blue-600 hover:underline">แก้ไข</Link>
             <button
             onClick={() => handleDelete(application.id)}
             className="mt-2 text-sm text-red-600 hover:underline"
