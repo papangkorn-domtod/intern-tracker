@@ -25,6 +25,13 @@ export default function EditApplicationPage() {
       try {
         const data = await apiFetch("/api/companies");
         setCompanies(data);
+        const app = await apiFetch(`/api/applications/${id}`);
+        setCompanyId(String(app.company_id));
+        setPosition(app.position);
+        setStatus(app.status);
+        setFollowupDate(app.followup_date);
+        setAppliedDate(app.applied_date ?? "");
+        setNotes(app.notes ?? "");
       } catch (err) {
         if (err instanceof Error) setError(err.message);
       } finally {
@@ -32,7 +39,7 @@ export default function EditApplicationPage() {
       }
     }
     loadCompanies();
-  }, []);
+  }, [id]);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
