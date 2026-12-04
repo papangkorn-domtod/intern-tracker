@@ -13,6 +13,7 @@ import EditApplicationPage from "./pages/EditApplicationPage";
 export default function App() {
   return (
     <BrowserRouter>
+    <div className="px-4">
       <Routes>
         <Route path="/" element={
           <ProtectedRoute>
@@ -59,6 +60,7 @@ export default function App() {
         <Route path="/register" element={<GuestRoute><RegisterPage /></GuestRoute >} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
+      </div>
     </BrowserRouter>
   );
 }
