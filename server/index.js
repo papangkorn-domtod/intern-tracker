@@ -266,9 +266,16 @@ app.post("/api/auth/register", async (req, res) => {
 
 app.delete("/api/companies/:id", async (req, res) => {
   const id = Number(req.params.id);
-  const deleted = await pool.query("DELETE FROM companies WHERE id = $1 AND user_id = $2 RETURNING id", [id, req.userId]);
-  if (deleted.rows.length === 0) return res.status(404).json({ error: "ไม่พบบริษัท" });
-  res.status(204).send();
+  try {
+    const deleted = await pool.query("DELETE FROM companies WHERE id = $1 AND user_id = $2 RETURNING id", [id, req.userId]);
+    if (deleted.rows.length === 0) return res.status(404).json({ error: "ไม่พบบริษัท" });
+    res.status(204).send();
+  } catch (err) {
+    if (err.code === "23503") {
+      return res.status(409).json({ error: "ลบไม่ได้ เพราะยังมีใบสมัครของบริษัทนี้อยู่" });
+    }
+    throw err;
+  }
 });
 
 
