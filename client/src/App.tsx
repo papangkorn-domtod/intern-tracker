@@ -8,6 +8,7 @@ import AdminPage from "./pages/AdminPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import NewApplicationPage from "./pages/NewApplicationPage";
 import NewCompanyPage from "./pages/NewCompanyPage";
+import EditApplicationPage from "./pages/EditApplicationPage";
 
 export default function App() {
   return (
@@ -41,6 +42,15 @@ export default function App() {
           element={
             <ProtectedRoute>
               <NewCompanyPage />
+            </ProtectedRoute>
+          }
+          />
+
+          <Route
+          path="/applications/:id/edit"
+          element={
+            <ProtectedRoute>
+              <EditApplicationPage />
             </ProtectedRoute>
           }
           />

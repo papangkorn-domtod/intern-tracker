@@ -88,6 +88,8 @@ export default function ApplicationsPage() {
             {application.notes && (
               <p className="text-sm text-slate-600">โน้ต: {application.notes}</p>
             )}
+
+            <Link to={`/applications/${application.id}/edit`} className="mt-2 mr-3 text-sm text-blue-600 hover:underline">แก้ไข</Link>
             <button
             onClick={() => handleDelete(application.id)}
             className="mt-2 text-sm text-red-600 hover:underline"
