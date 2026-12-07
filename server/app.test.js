@@ -10,6 +10,12 @@ beforeAll(async () => {
   await pool.query("TRUNCATE users, companies, applications RESTART IDENTITY CASCADE");
 });
 
+async function registerAndLogin(email) {
+  await request(app).post("/api/auth/register").send({ email, password: "password123" });
+  const res = await request(app).post("/api/auth/login").send({ email, password: "password123" });
+  return res.body.token;
+}
+
 afterAll(async () => {
   await pool.end();
 });
@@ -66,5 +72,22 @@ describe("auth", () => {
 
     expect(res.status).toBe(401);
     expect(res.body.error).toBe("อีเมลหรือรหัสผ่านไม่ถูกต้อง");
+  });
+});
+
+describe("applications", () => {
+  let token;
+  let companyId;
+
+  beforeAll(async () => {
+    token = await registerAndLogin("b@test.com");
+    const res = await request(app).post("/api/companies").set("Authorization", `Bearer ${token}`).send({ name: "ABC" });
+    companyId = res.body.id;
+  });
+
+  it("status ผิด → 400", async () => {
+    const res = await request(app).post("/api/applications").set("Authorization", `Bearer ${token}`).send({ company_id: companyId, position: "Intern", status: "waiting", followup_date: "2027-01-10" });
+
+    expect(res.status).toBe(400);
   });
 });
