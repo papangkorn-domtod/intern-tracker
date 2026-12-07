@@ -41,4 +41,30 @@ describe("auth", () => {
     expect(res.status).toBe(201);
     expect(res.body.email).toBe("a@test.com");
   });
+
+  it("register อีเมลซ้ำ → 409", async () => {
+    const res = await request(app)
+    .post("/api/auth/register")
+    .send({ email: "a@test.com", password: "password123" });
+
+    expect(res.status).toBe(409);
+  });
+
+  it("login ถูก → 200 ได้ token", async () => {
+    const res = await request(app)
+    .post("/api/auth/login")
+    .send({ email: "a@test.com", password: "password123" });
+
+    expect(res.status).toBe(200);
+    expect(res.body.token).toBeDefined();
+  });
+
+  it("login รหัสผิด → 401", async () => {
+    const res = await request(app)
+    .post("/api/auth/login")
+    .send({ email: "a@test.com", password: "wrongpass" });
+
+    expect(res.status).toBe(401);
+    expect(res.body.error).toBe("อีเมลหรือรหัสผ่านไม่ถูกต้อง");
+  });
 });
