@@ -113,4 +113,12 @@ describe("applications", () => {
     expect(res.status).toBe(409);
     expect(res.body.error).toBe("ลบไม่ได้ เพราะยังมีใบสมัครของบริษัทนี้อยู่");
   });
+
+  it("ใช้บริษัทของคนอื่นสร้างใบสมัคร → 404", async () => {
+    const otherToken = await registerAndLogin("d@test.com");
+    const res = await request(app).post("/api/applications").set("Authorization", `Bearer ${otherToken}`).send({ company_id: companyId, position: "Hack", status: "applied", followup_date: "2027-01-10" });
+
+    expect(res.status).toBe(404);
+    expect(res.body.error).toBe("ไม่พบบริษัท");
+  });
 });

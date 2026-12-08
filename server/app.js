@@ -92,7 +92,11 @@ app.post("/api/applications", async (req, res) => {
   }
 
   const { company_id, position, status, followup_date, applied_date, notes } = result.data;
-  const userId = req.userId;                       
+  const userId = req.userId;    
+  const company = await pool.query("SELECT id FROM companies WHERE id = $1 AND user_id = $2", [company_id, userId]);
+  if (company.rows.length === 0) {
+    return res.status(404).json({ error: "ไม่พบบริษัท" });
+  }                   
 
   const inserted = await pool.query(
     `INSERT INTO applications (user_id, company_id, position, status, followup_date, applied_date, notes)
