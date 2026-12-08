@@ -126,6 +126,12 @@ app.put("/api/applications/:id", async (req, res) => {
 
   // แก้ไขในฐานข้อมูล
   const { company_id, position, status, followup_date, applied_date, notes } = result.data;
+
+  const company = await pool.query("SELECT id FROM companies WHERE id = $1 AND user_id = $2", [company_id, req.userId]);
+  if (company.rows.length === 0) {
+    return res.status(404).json({ error: "ไม่พบบริษัท" });
+  }    
+
   const updated = await pool.query(
     `UPDATE applications
     SET company_id = $1, position = $2, status = $3, followup_date = $4, applied_date = $5, notes = $6

@@ -121,4 +121,14 @@ describe("applications", () => {
     expect(res.status).toBe(404);
     expect(res.body.error).toBe("ไม่พบบริษัท");
   });
+
+  it("แก้ใบสมัครให้ไปใช้บริษัทของคนอื่น → 404", async () => {
+    const otherToken = await registerAndLogin("e@test.com");
+    const other = await request(app).post("/api/companies").set("Authorization", `Bearer ${otherToken}`).send({ name: "XYZ" });
+
+    const res = await request(app).put(`/api/applications/${appId}`).set("Authorization", `Bearer ${token}`).send({ company_id: other.body.id, position: "Intern", status: "applied", followup_date: "2027-01-10" });
+
+    expect(res.status).toBe(404);
+    expect(res.body.error).toBe("ไม่พบบริษัท");
+  });
 });
