@@ -106,4 +106,11 @@ describe("applications", () => {
     expect(res.status).toBe(404);
     expect(res.body.error).toBe("ไม่พบใบสมัคร");
   });
+
+  it("ลบบริษัทที่ยังมีใบสมัคร → 409", async () => {
+    const res = await request(app).delete(`/api/companies/${companyId}`).set("Authorization", `Bearer ${token}`);
+
+    expect(res.status).toBe(409);
+    expect(res.body.error).toBe("ลบไม่ได้ เพราะยังมีใบสมัครของบริษัทนี้อยู่");
+  });
 });
