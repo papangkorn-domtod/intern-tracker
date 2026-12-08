@@ -78,6 +78,7 @@ describe("auth", () => {
 describe("applications", () => {
   let token;
   let companyId;
+  let appId;
 
   beforeAll(async () => {
     token = await registerAndLogin("b@test.com");
@@ -89,5 +90,20 @@ describe("applications", () => {
     const res = await request(app).post("/api/applications").set("Authorization", `Bearer ${token}`).send({ company_id: companyId, position: "Intern", status: "waiting", followup_date: "2027-01-10" });
 
     expect(res.status).toBe(400);
+  });
+
+  it("สร้างใบสมัครถูกต้อง → 201", async () => {
+    const res = await request(app).post("/api/applications").set("Authorization", `Bearer ${token}`).send({ company_id: companyId, position: "Intern", status: "applied", followup_date: "2027-01-10" });
+
+    expect(res.status).toBe(201);
+    appId = res.body.id;
+  });
+
+  it("คนอื่นดูใบของ b → 404", async () => {
+    const otherToken = await registerAndLogin("c@test.com");
+    const res = await request(app).get(`/api/applications/${appId}`).set("Authorization", `Bearer ${otherToken}`);
+
+    expect(res.status).toBe(404);
+    expect(res.body.error).toBe("ไม่พบใบสมัคร");
   });
 });
