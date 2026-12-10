@@ -1,0 +1,3 @@
+# ไฟล์ที่ห้ามก็อปเข้า image
+node_modules
+.env
