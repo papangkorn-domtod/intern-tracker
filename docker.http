@@ -1,0 +1,21 @@
+@base = http://localhost:3001
+
+### สมัครสมาชิก (Docker)
+POST {{base}}/api/auth/register
+Content-Type: application/json
+
+{ "email": "docker@test.com", "password": "password123" }
+
+### login (Docker)
+# @name dlogin
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "docker@test.com", "password": "password123" }
+
+### สร้างบริษัท (Docker)
+POST {{base}}/api/companies
+Authorization: Bearer {{dlogin.response.body.token}}
+Content-Type: application/json
+
+{ "name": "Docker Co" }
