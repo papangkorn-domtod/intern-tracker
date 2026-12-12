@@ -6,9 +6,9 @@ jobs:
   server-tests:
     runs-on: ubuntu-latest
 
-    servives:
+    services:
       postgres:
-        image: postgers:17
+        image: postgres:17
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
