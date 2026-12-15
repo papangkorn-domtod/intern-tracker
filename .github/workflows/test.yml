@@ -38,3 +38,19 @@ jobs:
       - run: psql -d intern_tracker_test -f schema.sql
       - run: npm ci
       - run: npm test
+
+  client-build:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: client
+
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
