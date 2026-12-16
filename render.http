@@ -1,0 +1,24 @@
+@base = https://intern-tracker-api-pusm.onrender.com
+
+### ปลุก API (Render)
+GET {{base}}/
+
+### สมัครสมาชิก (Render)
+POST {{base}}/api/auth/register
+Content-Type: application/json
+
+{ "email": "render@test.com", "password": "password123" }
+
+### login (Render)
+# @name dlogin
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "render@test.com", "password": "password123" }
+
+### สร้างบริษัท (Render)
+POST {{base}}/api/companies
+Authorization: Bearer {{dlogin.response.body.token}}
+Content-Type: application/json
+
+{ "name": "Render Co" }
