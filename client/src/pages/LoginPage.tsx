@@ -5,25 +5,33 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+    setLoading(true);
 
-    const res = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: {"Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-    const data = await res.json();
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
 
-    if (!res.ok) {
-      setError(data.error);
-      return;
+      if (!res.ok) {
+        setError(data.error);
+        return;
+      }
+      localStorage.setItem("token", data.token);
+      navigate("/");
+    } catch {
+      setError("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง");
+    } finally {
+      setLoading(false);
     }
-    localStorage.setItem("token", data.token);
-    navigate("/");
   }
 
   return (
@@ -45,8 +53,8 @@ export default function LoginPage() {
          className="w-full p-2 border rounded"
           />
           {error && <p className="text-red-600">{error}</p>}
-          <button type="submit" className="w-full p-2 bg-slate-800 text-white rounded">
-            เข้าสู่ระบบ
+          <button type="submit" disabled={loading} className="w-full p-2 bg-slate-800 text-white rounded disabled:opacity-50">
+            {loading ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}
           </button>
       </form>
       <p className="mt-4 text-sm text-center">
