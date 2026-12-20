@@ -6,12 +6,14 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [slow, setSlow] = useState(false);
   const navigate = useNavigate();
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
     setLoading(true);
+    const timer = setTimeout(() => setSlow(true), 3000);
 
     try {
       const res = await fetch("/api/auth/login", {
@@ -31,6 +33,8 @@ export default function LoginPage() {
       setError("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง");
     } finally {
       setLoading(false);
+      clearTimeout(timer);
+      setSlow(false);
     }
   }
 
@@ -53,6 +57,11 @@ export default function LoginPage() {
          className="w-full p-2 border rounded"
           />
           {error && <p className="text-red-600">{error}</p>}
+          {slow && (
+            <p className="text-sm text-slate-600">
+              กำลังปลุกเซิร์ฟเวอร์... ครั้งแรกอาจใช้เวลาถึง 1 นาที
+            </p>
+          )}
           <button type="submit" disabled={loading} className="w-full p-2 bg-slate-800 text-white rounded disabled:opacity-50">
             {loading ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}
           </button>
